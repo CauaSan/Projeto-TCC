@@ -1,253 +1,325 @@
-<!DOCTYPE html>
+git commit -m "first commit"<!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PIP-AGRO · Sistema de Monitoramento Agrícola · UNIMARÍLIA</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PIP-AGRO · Sistema de Monitoramento Agrícola · UNIMARÍLIA</title>
 
-  <!-- Fontes Pip-Boy -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
+    <!-- Fontes Pip-Boy -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Leaflet (mapa) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet (mapa) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
 
-  <!-- Estilos -->
-  <link rel="stylesheet" href="css/pipboy.css" />
-</head>
-<body>
-
-  <!-- ══ BOOT SCREEN ══ -->
-  <div id="boot-screen">
-    <div class="boot-title">PIP-AGRO</div>
-    <div class="boot-sub">VAULT-AGRO SISTEMA v2.4.1</div>
-    <div class="boot-log" id="boot-log"></div>
-    <div class="boot-bar-wrap">
-      <div class="boot-bar-label">INICIALIZANDO SISTEMA...</div>
-      <div class="boot-bar-bg">
-        <div class="boot-bar-fill" id="boot-fill"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ DEVICE ══ -->
-  <div class="pip-device">
-    <div class="scanline-move"></div>
-
-    <!-- HEADER -->
-    <div class="pip-header">
-      <div class="pip-logo">PIP-<span>AGRO</span></div>
-
-      <div class="pip-header-right">
-        <div class="hdr-stats">
-          <div class="hdr-stat">
-            <span class="val" id="hdr-ndvi">—</span>
-            <span>NDVI</span>
-          </div>
-          <div class="hdr-stat">
-            <span class="val amber" id="hdr-alertas">—</span>
-            <span>ALERTAS</span>
-          </div>
-          <div class="hdr-stat">
-            <span class="val">SAT</span>
-            <span>STATUS</span>
-          </div>
+    <!-- Estilos -->
+    <link rel="stylesheet" href="css/pipboy.css" />
+  </head>
+  <body>
+    <!-- ══ BOOT SCREEN ══ -->
+    <div id="boot-screen">
+      <div class="boot-title">PIP-AGRO</div>
+      <div class="boot-sub">VAULT-AGRO SISTEMA v2.4.1</div>
+      <div class="boot-log" id="boot-log"></div>
+      <div class="boot-bar-wrap">
+        <div class="boot-bar-label">INICIALIZANDO SISTEMA...</div>
+        <div class="boot-bar-bg">
+          <div class="boot-bar-fill" id="boot-fill"></div>
         </div>
-        <div class="pip-clock" id="pip-clock">00:00:00</div>
       </div>
     </div>
 
-    <!-- NAV -->
-    <div class="pip-nav">
-      <div class="pip-tab active" data-tab="status"    onclick="switchTab('status')">STATUS</div>
-      <div class="pip-tab"        data-tab="mapa"      onclick="switchTab('mapa')">MAPA</div>
-      <div class="pip-tab"        data-tab="historico" onclick="switchTab('historico')">HISTÓRICO</div>
-      <div class="pip-tab"        data-tab="ia"        onclick="switchTab('ia')">IA/DIAG</div>
-      <div class="pip-tab"        data-tab="clima"     onclick="switchTab('clima')">CLIMA</div>
-    </div>
+    <!-- ══ DEVICE ══ -->
+    <div class="pip-device">
+      <div class="scanline-move"></div>
 
-    <!-- ══ CONTEÚDO ══ -->
-    <div class="pip-content">
+      <!-- HEADER -->
+      <div class="pip-header">
+        <div class="pip-logo">PIP-<span>AGRO</span></div>
 
-      <!-- ── STATUS ── -->
-      <div class="tab-panel active" id="tab-status">
-        <div class="grid-2">
-
-          <div class="pip-card">
-            <div class="card-label">NDVI MÉDIO · FAZENDA UNIMARÍLIA</div>
-            <div class="card-value" id="status-ndvi">—</div>
-            <div class="card-sub" id="status-ndvi-sub">Carregando dados satelitais...</div>
-            <div class="ndvi-bar-bg">
-              <div class="ndvi-bar-fill" id="ndvi-bar"></div>
+        <div class="pip-header-right">
+          <div class="hdr-stats">
+            <div class="hdr-stat">
+              <span class="val" id="hdr-ndvi">—</span>
+              <span>NDVI</span>
             </div>
-            <div class="ndvi-labels">
-              <span>-1 MORTO</span><span>0 SOLO</span><span>+1 SAUDÁVEL</span>
+            <div class="hdr-stat">
+              <span class="val amber" id="hdr-alertas">—</span>
+              <span>ALERTAS</span>
+            </div>
+            <div class="hdr-stat">
+              <span class="val">SAT</span>
+              <span>STATUS</span>
             </div>
           </div>
+          <div class="pip-clock" id="pip-clock">00:00:00</div>
+        </div>
+      </div>
 
-          <div class="pip-card">
-            <div class="card-label">ÁREA MONITORADA</div>
-            <div class="card-value cyan" id="status-area">48.3</div>
-            <div class="card-sub">hectares · Sentinel-2 · 10m/px</div>
-            <div style="margin-top:8px;font-size:10px;color:var(--pip-green-dim)">
-              Última imagem:
-              <span style="color:var(--pip-green)" id="status-img">—</span>
+      <!-- NAV -->
+      <div class="pip-nav">
+        <div
+          class="pip-tab active"
+          data-tab="status"
+          onclick="switchTab('status')"
+        >
+          STATUS
+        </div>
+        <div class="pip-tab" data-tab="mapa" onclick="switchTab('mapa')">
+          MAPA
+        </div>
+        <div
+          class="pip-tab"
+          data-tab="historico"
+          onclick="switchTab('historico')"
+        >
+          HISTÓRICO
+        </div>
+        <div class="pip-tab" data-tab="ia" onclick="switchTab('ia')">
+          IA/DIAG
+        </div>
+        <div class="pip-tab" data-tab="clima" onclick="switchTab('clima')">
+          CLIMA
+        </div>
+      </div>
+
+      <!-- ══ CONTEÚDO ══ -->
+      <div class="pip-content">
+        <!-- ── STATUS ── -->
+        <div class="tab-panel active" id="tab-status">
+          <div class="grid-2">
+            <div class="pip-card">
+              <div class="card-label">NDVI MÉDIO · FAZENDA UNIMARÍLIA</div>
+              <div class="card-value" id="status-ndvi">—</div>
+              <div class="card-sub" id="status-ndvi-sub">
+                Carregando dados satelitais...
+              </div>
+              <div class="ndvi-bar-bg">
+                <div class="ndvi-bar-fill" id="ndvi-bar"></div>
+              </div>
+              <div class="ndvi-labels">
+                <span>-1 MORTO</span><span>0 SOLO</span><span>+1 SAUDÁVEL</span>
+              </div>
+            </div>
+
+            <div class="pip-card">
+              <div class="card-label">ÁREA MONITORADA</div>
+              <div class="card-value cyan" id="status-area">48.3</div>
+              <div class="card-sub">hectares · Sentinel-2 · 10m/px</div>
+              <div
+                style="
+                  margin-top: 8px;
+                  font-size: 10px;
+                  color: var(--pip-green-dim);
+                "
+              >
+                Última imagem:
+                <span style="color: var(--pip-green)" id="status-img">—</span>
+              </div>
+            </div>
+
+            <div class="pip-card">
+              <div class="card-label">ESTADO DA PLANTAÇÃO</div>
+              <div class="card-value amber" id="status-estado">—</div>
+              <div class="card-sub">Diagnóstico automático via IA</div>
+            </div>
+
+            <div class="pip-card">
+              <div class="card-label">ALERTAS ATIVOS</div>
+              <div class="card-value amber" id="hdr-alertas2">—</div>
+              <div class="card-sub">Zonas com anomalia detectada</div>
             </div>
           </div>
 
-          <div class="pip-card">
-            <div class="card-label">ESTADO DA PLANTAÇÃO</div>
-            <div class="card-value amber" id="status-estado">—</div>
-            <div class="card-sub">Diagnóstico automático via IA</div>
+          <!-- Zonas -->
+          <div
+            class="card-label"
+            style="margin: 4px 0 8px; letter-spacing: 2px"
+          >
+            ZONAS DE MONITORAMENTO
+          </div>
+          <div class="grid-4" id="zone-grid">
+            <div class="loading">Carregando zonas...</div>
           </div>
 
-          <div class="pip-card">
-            <div class="card-label">ALERTAS ATIVOS</div>
-            <div class="card-value amber" id="hdr-alertas2">—</div>
-            <div class="card-sub">Zonas com anomalia detectada</div>
+          <!-- Alerta -->
+          <div class="alert-box">
+            <div class="alert-title">⚠ ALERTA DE SISTEMA</div>
+            <div class="alert-text" id="status-alert-text">
+              Aguardando análise de IA...
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MAPA ── -->
+        <div class="tab-panel" id="tab-mapa">
+          <div
+            class="card-label"
+            style="margin-bottom: 8px; letter-spacing: 2px"
+          >
+            VISUALIZAÇÃO NDVI · SENTINEL-2 · FAZENDA EXPERIMENTAL UNIMARÍLIA
+          </div>
+          <div id="map"></div>
+          <div class="map-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background: #ff3333"></div>
+              NDVI &lt; 0.20 · Solo/morto
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: #ffb000"></div>
+              0.20–0.40 · Estresse
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: #ccff00"></div>
+              0.40–0.55 · Moderado
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: #00cc33"></div>
+              0.55–0.70 · Saudável
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: #00ff41"></div>
+              &gt; 0.70 · Excelente
+            </div>
+          </div>
+          <div class="map-info">
+            POLÍGONO: FAZENDA EXPERIMENTAL UNIMARÍLIA · 22°25'S 49°59'W · 48.3
+            ha
+          </div>
+        </div>
+
+        <!-- ── HISTÓRICO ── -->
+        <div class="tab-panel" id="tab-historico">
+          <div class="chart-wrap">
+            <div
+              class="card-label"
+              style="margin-bottom: 10px; letter-spacing: 2px"
+            >
+              SÉRIE TEMPORAL NDVI · SENTINEL-2 L2A
+            </div>
+            <canvas id="hist-chart" height="200"></canvas>
           </div>
 
+          <div class="grid-2">
+            <div class="pip-card">
+              <div class="card-label">TENDÊNCIA</div>
+              <div class="card-value cyan" id="hist-tendencia">—</div>
+              <div class="card-sub" id="hist-variacao">Variação: —</div>
+            </div>
+            <div class="pip-card">
+              <div class="card-label">IMAGENS PROCESSADAS</div>
+              <div class="card-value" id="hist-nimagens">—</div>
+              <div class="card-sub">Imagens Sentinel-2 analisadas</div>
+            </div>
+          </div>
         </div>
 
-        <!-- Zonas -->
-        <div class="card-label" style="margin:4px 0 8px;letter-spacing:2px">
-          ZONAS DE MONITORAMENTO
-        </div>
-        <div class="grid-4" id="zone-grid">
-          <div class="loading">Carregando zonas...</div>
+        <!-- ── IA/DIAGNÓSTICO ── -->
+        <div class="tab-panel" id="tab-ia">
+          <div class="ia-header">
+            DIAGNÓSTICO INTELIGENTE
+            <span style="animation: blink-anim 0.8s step-end infinite">_</span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 14px">
+            <div class="pip-card">
+              <div class="card-label">ÍNDICE DE RISCO GERAL</div>
+              <div class="card-value amber" id="ia-risco">—</div>
+              <div class="card-sub" id="ia-estado">—</div>
+            </div>
+            <div class="pip-card">
+              <div class="card-label">OUTLIERS Z-SCORE (σ=2)</div>
+              <div class="card-value amber" id="ia-outliers">—</div>
+              <div class="card-sub">Pixels com NDVI anômalo</div>
+            </div>
+          </div>
+
+          <div class="pip-card" style="margin-bottom: 12px">
+            <div class="card-label">RESUMO EXECUTIVO</div>
+            <div
+              style="
+                font-size: 11px;
+                color: var(--pip-green-dim);
+                line-height: 1.6;
+                margin-top: 4px;
+              "
+              id="ia-resumo"
+            >
+              Carregando análise...
+            </div>
+          </div>
+
+          <div
+            class="card-label"
+            style="margin-bottom: 8px; letter-spacing: 2px"
+          >
+            DIAGNÓSTICOS DETALHADOS · KMeans + Z-score + Heurísticas
+          </div>
+          <div class="ia-list" id="ia-list">
+            <div class="loading">Processando IA...</div>
+          </div>
         </div>
 
-        <!-- Alerta -->
-        <div class="alert-box">
-          <div class="alert-title">⚠ ALERTA DE SISTEMA</div>
-          <div class="alert-text" id="status-alert-text">
-            Aguardando análise de IA...
+        <!-- ── CLIMA ── -->
+        <div class="tab-panel" id="tab-clima">
+          <div
+            class="card-label"
+            style="margin-bottom: 10px; letter-spacing: 2px"
+          >
+            PREVISÃO 7 DIAS · OPEN-METEO API · MARÍLIA SP
+          </div>
+
+          <div class="clima-grid" id="clima-grid">
+            <div class="loading">Buscando previsão...</div>
+          </div>
+
+          <div class="clima-impact">
+            <div class="clima-impact-title">
+              ANÁLISE DE IMPACTO NA LAVOURA · IA CLIMÁTICA
+            </div>
+
+            <div class="clima-impact-row">
+              <span>Precipitação acumulada (7d)</span>
+              <span class="tag ok" id="clima-precip7d">—</span>
+            </div>
+            <div class="clima-impact-row">
+              <span>Temperatura média (7d)</span>
+              <span class="tag warn" id="clima-tmed7d">—</span>
+            </div>
+            <div class="clima-impact-row">
+              <span>Janela ideal para irrigação</span>
+              <span class="tag" id="clima-janela">—</span>
+            </div>
+            <div class="clima-impact-row">
+              <span>Alerta climático</span>
+              <span class="tag warn" id="clima-alerta">—</span>
+            </div>
           </div>
         </div>
       </div>
+      <!-- /pip-content -->
 
-      <!-- ── MAPA ── -->
-      <div class="tab-panel" id="tab-mapa">
-        <div class="card-label" style="margin-bottom:8px;letter-spacing:2px">
-          VISUALIZAÇÃO NDVI · SENTINEL-2 · FAZENDA EXPERIMENTAL UNIMARÍLIA
-        </div>
-        <div id="map"></div>
-        <div class="map-legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#FF3333"></div>NDVI &lt; 0.20 · Solo/morto</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#FFB000"></div>0.20–0.40 · Estresse</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#CCFF00"></div>0.40–0.55 · Moderado</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#00CC33"></div>0.55–0.70 · Saudável</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#00FF41"></div>&gt; 0.70 · Excelente</div>
-        </div>
-        <div class="map-info">
-          POLÍGONO: FAZENDA EXPERIMENTAL UNIMARÍLIA · 22°25'S 49°59'W · 48.3 ha
-        </div>
+      <!-- FOOTER -->
+      <div class="pip-footer">
+        <span>VAULT-AGRO TCC · UNIMARÍLIA · 2025</span>
+        <span class="blink">● SATÉLITE ATIVO</span>
+        <span>SENTINEL-2 · B4/B8 · 10m/px</span>
       </div>
-
-      <!-- ── HISTÓRICO ── -->
-      <div class="tab-panel" id="tab-historico">
-        <div class="chart-wrap">
-          <div class="card-label" style="margin-bottom:10px;letter-spacing:2px">
-            SÉRIE TEMPORAL NDVI · SENTINEL-2 L2A
-          </div>
-          <canvas id="hist-chart" height="200"></canvas>
-        </div>
-
-        <div class="grid-2">
-          <div class="pip-card">
-            <div class="card-label">TENDÊNCIA</div>
-            <div class="card-value cyan" id="hist-tendencia">—</div>
-            <div class="card-sub" id="hist-variacao">Variação: —</div>
-          </div>
-          <div class="pip-card">
-            <div class="card-label">IMAGENS PROCESSADAS</div>
-            <div class="card-value" id="hist-nimagens">—</div>
-            <div class="card-sub">Imagens Sentinel-2 analisadas</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── IA/DIAGNÓSTICO ── -->
-      <div class="tab-panel" id="tab-ia">
-        <div class="ia-header">DIAGNÓSTICO INTELIGENTE <span style="animation:blink-anim 0.8s step-end infinite">_</span></div>
-
-        <div class="grid-2" style="margin-bottom:14px">
-          <div class="pip-card">
-            <div class="card-label">ÍNDICE DE RISCO GERAL</div>
-            <div class="card-value amber" id="ia-risco">—</div>
-            <div class="card-sub" id="ia-estado">—</div>
-          </div>
-          <div class="pip-card">
-            <div class="card-label">OUTLIERS Z-SCORE (σ=2)</div>
-            <div class="card-value amber" id="ia-outliers">—</div>
-            <div class="card-sub">Pixels com NDVI anômalo</div>
-          </div>
-        </div>
-
-        <div class="pip-card" style="margin-bottom:12px">
-          <div class="card-label">RESUMO EXECUTIVO</div>
-          <div style="font-size:11px;color:var(--pip-green-dim);line-height:1.6;margin-top:4px"
-               id="ia-resumo">Carregando análise...</div>
-        </div>
-
-        <div class="card-label" style="margin-bottom:8px;letter-spacing:2px">
-          DIAGNÓSTICOS DETALHADOS · KMeans + Z-score + Heurísticas
-        </div>
-        <div class="ia-list" id="ia-list">
-          <div class="loading">Processando IA...</div>
-        </div>
-      </div>
-
-      <!-- ── CLIMA ── -->
-      <div class="tab-panel" id="tab-clima">
-        <div class="card-label" style="margin-bottom:10px;letter-spacing:2px">
-          PREVISÃO 7 DIAS · OPEN-METEO API · MARÍLIA SP
-        </div>
-
-        <div class="clima-grid" id="clima-grid">
-          <div class="loading">Buscando previsão...</div>
-        </div>
-
-        <div class="clima-impact">
-          <div class="clima-impact-title">ANÁLISE DE IMPACTO NA LAVOURA · IA CLIMÁTICA</div>
-
-          <div class="clima-impact-row">
-            <span>Precipitação acumulada (7d)</span>
-            <span class="tag ok" id="clima-precip7d">—</span>
-          </div>
-          <div class="clima-impact-row">
-            <span>Temperatura média (7d)</span>
-            <span class="tag warn" id="clima-tmed7d">—</span>
-          </div>
-          <div class="clima-impact-row">
-            <span>Janela ideal para irrigação</span>
-            <span class="tag" id="clima-janela">—</span>
-          </div>
-          <div class="clima-impact-row">
-            <span>Alerta climático</span>
-            <span class="tag warn" id="clima-alerta">—</span>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /pip-content -->
-
-    <!-- FOOTER -->
-    <div class="pip-footer">
-      <span>VAULT-AGRO TCC · UNIMARÍLIA · 2025</span>
-      <span class="blink">● SATÉLITE ATIVO</span>
-      <span>SENTINEL-2 · B4/B8 · 10m/px</span>
     </div>
+    <!-- /pip-device -->
 
-  </div><!-- /pip-device -->
+    <!-- Libs externas -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
-  <!-- Libs externas -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-
-  <!-- App -->
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
-
-</body>
+    <!-- App -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+  </body>
 </html>
